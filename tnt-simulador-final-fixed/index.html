@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Simulador de Cancelamento - TNT FIT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  
+  <main class="container">
+    <h1>Simulador de Cancelamento de Plano - TNT FIT</h1>
+    <p>Preencha os dados do aluno para verificar se a próxima mensalidade será cobrada e, se for TNT Fit, se há multa de cancelamento.</p>
+
+    <section id="app">
+      <form id="formSimulador" class="card">
+        <div class="field-group">
+          <label for="plano">Plano do aluno</label>
+          <select id="plano" name="plano" required>
+            <option value="">Selecione o plano</option>
+            <option value="tnt-fit">TNT FIT </option>
+            <option value="pro">PRO </option>
+            <option value="diamond">DIAMOND </option>
+            <option value="diamond-ct">DIAMOND CT </option>
+          </select>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="dataInicio">Data de início do plano</label>
+            <input type="date" id="dataInicio" name="dataInicio" required>
+          </div>
+
+          <div class="field-group">
+            <label for="dataVencimento" title="Essa é a data em que venceu a última parcela">
+              Data do último vencimento
+            </label>
+            <input type="date" id="dataVencimento" name="dataVencimento" required>
+          </div>
+
+          <div class="field-group">
+            <label for="dataCancelamento">Data de cancelamento</label>
+            <input type="date" id="dataCancelamento" name="dataCancelamento" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Simular cancelamento</button>
+      </form>
+
+      <section id="resultado" class="card card-resultado" aria-live="polite">
+        <h2>Resultado da simulação</h2>
+        <p id="resumoMensagem">Preencha os dados e clique em <strong>Simular cancelamento</strong>.</p>
+        <ul id="resultadoDetalhes"></ul>
+      </section>
+    </section>
+
+    <script src="js/app.js"></script>
+
+  </main>
+</body>
+</html>
