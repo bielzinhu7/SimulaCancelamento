@@ -1,5 +1,5 @@
 // js/app.js
-// Simulador de Cancelamento de Plano - TNT Feed
+// Simulador de Cancelamento de Plano - TNT FIT
 
 const formSimulador = document.querySelector('#formSimulador');
 const resultadoContainer = document.querySelector('#resultado');
@@ -22,7 +22,7 @@ function criarDataLocal(valor) {
 }
 
 /**
- * Diferença em dias inteiros entre duas datas (cancel - vencimento)
+ * Diferença em dias inteiros entre duas datas (A - B)
  */
 function diferencaEmDias(dataA, dataB) {
   const msPorDia = 1000 * 60 * 60 * 24;
@@ -57,12 +57,15 @@ function calcularMensalidadesRestantes(dataInicioStr, dataCancelamentoStr) {
 
 /**
  * Regra de próxima mensalidade:
- * - Se cancelar até 3 dias após o último vencimento -> NÃO será cobrada.
- * - Caso contrário -> SERÁ cobrada.
+ * 1) Se cancelar em até 7 dias após o início do plano -> NÃO será cobrada (direito de arrependimento).
+ * 2) Senão:
+ *    - Se cancelar até 3 dias após o último vencimento -> NÃO será cobrada.
+ *    - Caso contrário -> SERÁ cobrada.
  */
-function avaliarProximaMensalidade(dataVencimentoStr, dataCancelamentoStr) {
+function avaliarProximaMensalidade(dataVencimentoStr, dataCancelamentoStr, dataInicioStr) {
   const ultimoVenc = criarDataLocal(dataVencimentoStr);
   const cancel = criarDataLocal(dataCancelamentoStr);
+  const inicioPlano = criarDataLocal(dataInicioStr);
 
   if (!ultimoVenc || !cancel) {
     return {
@@ -71,6 +74,20 @@ function avaliarProximaMensalidade(dataVencimentoStr, dataCancelamentoStr) {
     };
   }
 
+  // 1) Regra de arrependimento: até 7 dias após o início do plano
+  if (inicioPlano) {
+    const diasDesdeInicio = diferencaEmDias(cancel, inicioPlano); // cancel - início
+
+    if (diasDesdeInicio >= 0 && diasDesdeInicio <= 7) {
+      return {
+        seraCobrada: false,
+        motivo:
+          'Cancelamento realizado em até 7 dias após o início do plano (direito de arrependimento). A próxima mensalidade não será cobrada.',
+      };
+    }
+  }
+
+  // 2) Regra dos 3 dias após o último vencimento
   const dias = diferencaEmDias(cancel, ultimoVenc);
 
   if (dias >= 0 && dias <= 3) {
@@ -104,7 +121,6 @@ function avaliarProximaMensalidade(dataVencimentoStr, dataCancelamentoStr) {
 function calcularMultaTntFit(dataInicioStr, dataCancelamentoStr, proximaMensalidadeSeraCobrada) {
   let mesesRestantes = calcularMensalidadesRestantes(dataInicioStr, dataCancelamentoStr);
 
-  // NOVA REGRA:
   // se a próxima mensalidade será cobrada, desconta 1 mês da multa
   if (proximaMensalidadeSeraCobrada === true && mesesRestantes > 0) {
     mesesRestantes = mesesRestantes - 1;
@@ -209,7 +225,13 @@ formSimulador.addEventListener('submit', (event) => {
     return;
   }
 
-  const resumoProxima = avaliarProximaMensalidade(dataVencimento, dataCancelamento);
+  // AGORA PASSANDO A DATA DE INÍCIO TAMBÉM
+  const resumoProxima = avaliarProximaMensalidade(
+    dataVencimento,
+    dataCancelamento,
+    dataInicio
+  );
+
   let resumoMulta = null;
 
   if (plano === 'tnt-fit') {
@@ -223,4 +245,4 @@ formSimulador.addEventListener('submit', (event) => {
   exibirResultado({ resumoProxima, resumoMulta });
 });
 
-console.log('Simulador TNT Feed carregado.');
+console.log('Simulador TNT Fit carregado.');
